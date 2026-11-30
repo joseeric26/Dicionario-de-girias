@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pesquise gírias brasileiras e compartilhe como elas são usadas.">
+  <title>Falatório · Dicionário de gírias</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-content">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">“</span>
+        <span>Falatório<span class="brand-period">.</span></span>
+      </div>
+      <button class="button button-outline" id="adicionar" type="button">
+        <span class="plus-icon" aria-hidden="true"></span>
+        Adicionar significado
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="titulo">
+      <div class="hero-content">
+        <h1 id="titulo">Dicionário<br>de gírias<span>.</span></h1>
+        <p>Descubra expressões e compartilhe como elas são usadas.</p>
+        <div class="search" role="search" aria-label="Dicionário de gírias">
+          <label for="pesquisa">Pesquisar gíria</label>
+          <div class="search-field">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="pesquisa" type="search" placeholder="Ex.: rolê" autocomplete="off" aria-controls="contribuicoes">
+            <button id="limpar" class="icon-button clear-search" type="button" aria-label="Limpar pesquisa" hidden>×</button>
+          </div>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="art-bubble art-back">”</span>
+        <span class="art-bubble art-front">“</span>
+        <span class="art-spark">✳</span>
+      </div>
+    </section>
+
+    <section class="results" aria-labelledby="titulo-resultados">
+      <div id="confirmacao" role="status"></div>
+      <div class="results-heading">
+        <h2 id="titulo-resultados" tabindex="-1">Contribuições recentes</h2>
+        <p id="quantidade" role="status" aria-atomic="true"></p>
+      </div>
+      <ul class="cards" id="contribuicoes"></ul>
+      <div class="empty-state" id="sem-resultados" hidden>
+        <span class="search-icon empty-icon" aria-hidden="true"></span>
+        <p>Nenhuma gíria encontrada</p>
+        <button class="button button-primary" id="adicionar-pesquisa" type="button">
+          <span class="plus-icon" aria-hidden="true"></span>
+          Adicionar significado
+        </button>
+      </div>
+      <p class="message-error" id="erro-consulta" role="alert"></p>
+    </section>
+  </main>
+
+  <footer class="container site-footer">
+    <p>Falatório<span class="brand-period">.</span></p>
+    <p>Dicionário de gírias feito pela comunidade.</p>
+  </footer>
+
+  <dialog id="formulario-dialogo" aria-labelledby="titulo-formulario">
+    <div class="dialog-content">
+      <button class="icon-button close-dialog" id="fechar" type="button" aria-label="Fechar formulário">×</button>
+      <h2 id="titulo-formulario">Adicionar significado</h2>
+      <form id="formulario" novalidate>
+        <div class="form-field">
+          <label for="giria">Gíria</label>
+          <input type="text" id="giria" name="giria" required aria-describedby="erro-giria">
+          <p class="field-error" id="erro-giria"></p>
+        </div>
+        <div class="form-field">
+          <label for="significado">Significado</label>
+          <textarea id="significado" name="significado" rows="5" placeholder="Explique como essa expressão é usada." required aria-describedby="erro-significado"></textarea>
+          <p class="field-error" id="erro-significado"></p>
+        </div>
+        <p class="message-error" id="erro-publicacao" role="alert"></p>
+        <button class="button button-primary publish-button" id="publicar" type="submit">Publicar significado</button>
+      </form>
+    </div>
+  </dialog>
+</body>
+</html>
