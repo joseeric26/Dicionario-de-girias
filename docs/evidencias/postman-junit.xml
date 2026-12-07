@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Falatório | integração com PostgreSQL" tests="9" time="0.380">
+  <testsuite name="01 Listar catálogo público" id="a57344fe-6897-4e76-8faa-95b20b756d82" timestamp="2026-12-07T20:42:01.472Z" tests="1" failures="0" errors="0" time="0.230">
+    <testcase name="200: catálogo público com dados iniciais e moderação aplicada" time="0.230" classname="01ListarCatalogoPublico"/>
+  </testsuite>
+  <testsuite name="02 Publicar uma nova gíria" id="faa536b5-4388-4272-b44d-da154abbe30f" timestamp="2026-12-07T20:42:01.472Z" tests="1" failures="0" errors="0" time="0.071">
+    <testcase name="201: primeiro envio gravado com contador 1" time="0.071" classname="02PublicarUmaNovaGiria"/>
+  </testsuite>
+  <testsuite name="03 Reenviar a mesma definição" id="e89ab256-740a-41ac-b3f8-c1354c2c4666" timestamp="2026-12-07T20:42:01.472Z" tests="1" failures="0" errors="0" time="0.006">
+    <testcase name="201: variação de caixa e espaços incrementa o mesmo vínculo para 2" time="0.006" classname="03ReenviarAMesmaDefinicao"/>
+  </testsuite>
+  <testsuite name="04 Buscar pelo trecho da gíria" id="f6ebd667-4ed6-42bc-820b-f3ab30a89c43" timestamp="2026-12-07T20:42:01.472Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="200: busca pelo nome ignora caixa e acentos" time="0.005" classname="04BuscarPeloTrechoDaGiria"/>
+    <testcase name="Gírias com significados aparecem da data mais recente para a mais antiga" time="0.005" classname="04BuscarPeloTrechoDaGiria"/>
+  </testsuite>
+  <testsuite name="05 Buscar pelo trecho do significado" id="018b6a47-6762-40bf-b521-854fb120fbf3" timestamp="2026-12-07T20:42:01.472Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="200: busca pelo significado trata % e _ como caracteres literais" time="0.009" classname="05BuscarPeloTrechoDoSignificado"/>
+    <testcase name="Busca literal por %_ não retorna as gírias iniciais" time="0.009" classname="05BuscarPeloTrechoDoSignificado"/>
+    <testcase name="Significado compartilhado aparece apenas na gíria com vínculo público" time="0.009" classname="05BuscarPeloTrechoDoSignificado"/>
+  </testsuite>
+  <testsuite name="06 Impedir a moderação anônima" id="fc631645-33c0-4785-8df3-86da8fc930d9" timestamp="2026-12-07T20:42:01.472Z" tests="1" failures="0" errors="0" time="0.025">
+    <testcase name="403: visitante não pode banir um significado" time="0.025" classname="06ImpedirAModeracaoAnonima"/>
+  </testsuite>
+  <testsuite name="07 Autenticar a sessão ADM" id="4668c50b-b5d4-4189-874f-a334ac8ea801" timestamp="2026-12-07T20:42:01.472Z" tests="1" failures="0" errors="0" time="0.023">
+    <testcase name="204: sessão administrativa iniciada" time="0.023" classname="07AutenticarASessaoAdm"/>
+  </testsuite>
+  <testsuite name="08 Banir um significado como ADM" id="06cfdbff-0585-4d9c-8206-e955e4127e9b" timestamp="2026-12-07T20:42:01.472Z" tests="1" failures="0" errors="0" time="0.005">
+    <testcase name="204: a sessão ADM permite banir o vínculo" time="0.005" classname="08BanirUmSignificadoComoAdm"/>
+  </testsuite>
+  <testsuite name="09 Encerrar sessão e confirmar ocultação pública" id="47c8c5c9-1e9e-4436-9943-0acbf33aedae" timestamp="2026-12-07T20:42:01.472Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="204: a sessão administrativa é encerrada" time="0.006" classname="09EncerrarSessaoEConfirmarOcultacaoPublica"/>
+    <testcase name="O significado banido também fica oculto nas buscas públicas" time="0.006" classname="09EncerrarSessaoEConfirmarOcultacaoPublica"/>
+    <testcase name="Visitante vê a gíria sem o vínculo banido" time="0.006" classname="09EncerrarSessaoEConfirmarOcultacaoPublica"/>
+  </testsuite>
+</testsuites>

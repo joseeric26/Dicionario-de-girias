@@ -1,0 +1,487 @@
+{
+  "info": {
+    "name": "Falatório | integração com PostgreSQL",
+    "description": "Nove cenários em ordem. Execute contra uma instância de testes do PostgreSQL com os dados de 02_dml.sql. Informe ADMIN_PASSWORD na variável de ambiente adminPassword do Postman. Cada execução cria uma gíria exclusiva e bane a associação de teste.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Listar catálogo público",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const execucao = Date.now().toString(36) + String(Math.random()).slice(2, 8);",
+              "pm.collectionVariables.set(\"execucao\", execucao);",
+              "pm.collectionVariables.set(\"termo\", \"Gíria QA \" + execucao);",
+              "pm.collectionVariables.set(\"texto\", \"Sentido exclusivo para teste \" + execucao + \" 100%_\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200: catálogo público com dados iniciais e moderação aplicada\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const catalogo = pm.response.json();",
+              "    pm.expect(catalogo.admin).to.equal(false);",
+              "    pm.expect(catalogo.terms.some(function (termo) { return termo.name === \"Mermão\"; })).to.equal(false);",
+              "    const deBoa = catalogo.terms.find(function (termo) { return termo.name === \"De boa\"; });",
+              "    pm.expect(deBoa, \"gíria inicial\").to.be.an(\"object\");",
+              "    const definicao = deBoa.definitions.find(function (item) { return item.text === \"Quer dizer que está tudo tranquilo.\"; });",
+              "    pm.expect(definicao, \"definição inicial\").to.be.an(\"object\");",
+              "    pm.expect(definicao.count).to.equal(4);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/girias",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02 Publicar uma nova gíria",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201: primeiro envio gravado com contador 1\", function () {",
+              "    pm.response.to.have.status(201);",
+              "    pm.expect(pm.response.json()).to.eql({ name: pm.collectionVariables.get(\"termo\"), count: 1 });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{termo}}\",\n  \"text\": \"{{texto}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/girias",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03 Reenviar a mesma definição",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"201: variação de caixa e espaços incrementa o mesmo vínculo para 2\", function () {",
+              "    pm.response.to.have.status(201);",
+              "    pm.expect(pm.response.json()).to.eql({ name: pm.collectionVariables.get(\"termo\"), count: 2 });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"  GÍRIA   QA   {{execucao}}  \",\n  \"text\": \"  SENTIDO EXCLUSIVO PARA TESTE {{execucao}} 100%_   \"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/girias",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04 Buscar pelo trecho da gíria",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200: busca pelo nome ignora caixa e acentos\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const termos = pm.response.json().terms;",
+              "    pm.expect(termos).to.have.lengthOf(1);",
+              "    pm.expect(termos[0].name).to.equal(pm.collectionVariables.get(\"termo\"));",
+              "    pm.expect(termos[0].definitions).to.have.lengthOf(1);",
+              "    pm.expect(termos[0].definitions[0].count).to.equal(2);",
+              "    pm.expect(Number.isNaN(Date.parse(termos[0].definitions[0].date))).to.equal(false);",
+              "    pm.collectionVariables.set(\"idGiria\", termos[0].id);",
+              "    pm.collectionVariables.set(\"idSignificado\", termos[0].definitions[0].id);",
+              "});",
+              "pm.sendRequest(pm.variables.get(\"baseUrl\") + \"/api/girias?ordem=recentes\", function (erro, resposta) {",
+              "    pm.test(\"Gírias com significados aparecem da data mais recente para a mais antiga\", function () {",
+              "        pm.expect(erro).to.equal(null);",
+              "        pm.expect(resposta.code).to.equal(200);",
+              "        const comDatas = resposta.json().terms.filter(function (termo) { return termo.definitions.length; });",
+              "        const datas = comDatas.map(function (termo) { return Date.parse(termo.definitions[0].date); });",
+              "        pm.expect(datas).to.deep.equal(datas.slice().sort(function (a, b) { return b - a; }));",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/girias?q=GIRIA%20QA%20{{execucao}}&ordem=recentes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "GIRIA%20QA%20{{execucao}}"
+            },
+            {
+              "key": "ordem",
+              "value": "recentes"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 Buscar pelo trecho do significado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200: busca pelo significado trata % e _ como caracteres literais\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const termos = pm.response.json().terms;",
+              "    pm.expect(termos).to.have.lengthOf(1);",
+              "    pm.expect(termos[0].name).to.equal(pm.collectionVariables.get(\"termo\"));",
+              "    pm.expect(termos[0].definitions[0].text).to.equal(pm.collectionVariables.get(\"texto\"));",
+              "});",
+              "pm.sendRequest(pm.variables.get(\"baseUrl\") + \"/api/girias?q=%25_\", function (erro, resposta) {",
+              "    pm.test(\"Busca literal por %_ não retorna as gírias iniciais\", function () {",
+              "        pm.expect(erro).to.equal(null);",
+              "        pm.expect(resposta.code).to.equal(200);",
+              "        const termos = resposta.json().terms;",
+              "        pm.expect(termos.some(function (termo) { return termo.name === \"De boa\"; })).to.equal(false);",
+              "    });",
+              "});",
+              "pm.sendRequest(pm.variables.get(\"baseUrl\") + \"/api/girias?q=forma%20descontraida\", function (erro, resposta) {",
+              "    pm.test(\"Significado compartilhado aparece apenas na gíria com vínculo público\", function () {",
+              "        pm.expect(erro).to.equal(null);",
+              "        pm.expect(resposta.code).to.equal(200);",
+              "        const nomes = resposta.json().terms.map(function (termo) { return termo.name; });",
+              "        pm.expect(nomes).to.deep.equal([\"Suave\"]);",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/girias?q=EXCLUSIVO%20PARA%20TESTE%20{{execucao}}%20100%25_&ordem=antigas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "EXCLUSIVO%20PARA%20TESTE%20{{execucao}}%20100%25_"
+            },
+            {
+              "key": "ordem",
+              "value": "antigas"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06 Impedir a moderação anônima",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"403: visitante não pode banir um significado\", function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"banned\": true}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/girias/{{idGiria}}/significados/{{idSignificado}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias",
+            "{{idGiria}}",
+            "significados",
+            "{{idSignificado}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 Autenticar a sessão ADM",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set(\"senhaJson\", JSON.stringify(pm.variables.get(\"adminPassword\")));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"204: sessão administrativa iniciada\", function () {",
+              "    pm.response.to.have.status(204);",
+              "    pm.expect(pm.response.headers.has(\"Set-Cookie\")).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"password\": {{senhaJson}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/girias/sessao",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias",
+            "sessao"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08 Banir um significado como ADM",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"204: a sessão ADM permite banir o vínculo\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"banned\": true}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/girias/{{idGiria}}/significados/{{idSignificado}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias",
+            "{{idGiria}}",
+            "significados",
+            "{{idSignificado}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "09 Encerrar sessão e confirmar ocultação pública",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"204: a sessão administrativa é encerrada\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "const baseUrl = pm.variables.get(\"baseUrl\");",
+              "const consultaPorNome = encodeURIComponent(pm.collectionVariables.get(\"termo\"));",
+              "const consultaPorTexto = encodeURIComponent(pm.collectionVariables.get(\"texto\"));",
+              "pm.sendRequest(baseUrl + \"/api/girias?q=\" + consultaPorNome, function (erro, resposta) {",
+              "    pm.test(\"Visitante vê a gíria sem o vínculo banido\", function () {",
+              "        pm.expect(erro).to.equal(null);",
+              "        pm.expect(resposta.code).to.equal(200);",
+              "        const catalogo = resposta.json();",
+              "        pm.expect(catalogo.admin).to.equal(false);",
+              "        pm.expect(catalogo.terms).to.have.lengthOf(1);",
+              "        pm.expect(catalogo.terms[0].definitions).to.have.lengthOf(0);",
+              "    });",
+              "});",
+              "pm.sendRequest(baseUrl + \"/api/girias?q=\" + consultaPorTexto, function (erro, resposta) {",
+              "    pm.test(\"O significado banido também fica oculto nas buscas públicas\", function () {",
+              "        pm.expect(erro).to.equal(null);",
+              "        pm.expect(resposta.code).to.equal(200);",
+              "        pm.expect(resposta.json().terms).to.deep.equal([]);",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/girias/sessao",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias",
+            "sessao"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

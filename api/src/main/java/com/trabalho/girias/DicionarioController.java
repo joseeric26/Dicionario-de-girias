@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -42,10 +43,11 @@ public class DicionarioController {
     }
 
     @GetMapping
-    public ResponseEntity<Catalogo> listar(HttpServletRequest request) {
+    public ResponseEntity<Catalogo> listar(@RequestParam(defaultValue = "") @Size(max = 120) String q,
+            @RequestParam(defaultValue = "nome") String ordem, HttpServletRequest request) {
         boolean admin = ehAdmin(request);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(new Catalogo(admin, dicionario.listar(admin)));
+                .body(new Catalogo(admin, dicionario.listar(admin, q, ordem)));
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)

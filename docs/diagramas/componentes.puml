@@ -1,0 +1,43 @@
+@startuml
+!pragma layout smetana
+title Falatório — Diagrama UML de componentes
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontColor #172440
+skinparam ArrowColor #31547E
+skinparam componentStyle uml2
+skinparam component {
+    BackgroundColor #EAF3FC
+    BorderColor #31547E
+}
+skinparam database {
+    BackgroundColor #E9F6F0
+    BorderColor #306653
+}
+skinparam interface {
+    BackgroundColor #FFFFFF
+    BorderColor #31547E
+}
+skinparam package {
+    BackgroundColor #F7F9FC
+    BorderColor #7A8DA6
+}
+
+component "Interface Web\nHTML, CSS e JavaScript" as Web
+interface "REST\n/api/girias" as Rest
+
+package "Aplicação Spring Boot" {
+    component "Controlador HTTP\nDicionarioController" as Controller
+    component "Serviço de catálogo\nDicionario" as Service
+    component "Acesso a dados\nSpring JdbcTemplate" as Jdbc
+}
+
+database "PostgreSQL\ndicionario_girias" as Pg
+
+Web ..> Rest : consulta, envio\ne moderação
+Rest - Controller
+Controller ..> Service : executa regras
+Service ..> Jdbc : valida e persiste
+Jdbc ..> Pg : SQL parametrizado
+@enduml

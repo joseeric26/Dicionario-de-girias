@@ -1,0 +1,42 @@
+@startuml
+!pragma layout smetana
+title Falatório — Diagrama UML de implantação
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontColor #172440
+skinparam ArrowColor #31547E
+skinparam node {
+    BackgroundColor #F7F9FC
+    BorderColor #7A8DA6
+}
+skinparam artifact {
+    BackgroundColor #EAF3FC
+    BorderColor #31547E
+}
+skinparam database {
+    BackgroundColor #E9F6F0
+    BorderColor #306653
+}
+
+node "Dispositivo cliente" as Cliente <<device>> {
+    node "Navegador" as Navegador <<executionEnvironment>> {
+        artifact "Página do Falatório" as Pagina
+    }
+}
+
+node "Host da aplicação" as HostApp <<device>> {
+    node "JVM 17+\nSpring Boot / Tomcat" as JVM <<executionEnvironment>> {
+        artifact "falatorio-api-0.0.1-SNAPSHOT.jar\nAPI e index.html" as Jar
+    }
+}
+
+node "Host do banco" as HostDb <<device>> {
+    node "Servidor PostgreSQL" as ServidorPg <<executionEnvironment>> {
+        database "dicionario_girias" as Banco
+    }
+}
+
+Navegador -- JVM : HTTP / TCP 8080\npágina e API REST
+JVM -- ServidorPg : PostgreSQL / TCP 5432\nvia JDBC
+@enduml
