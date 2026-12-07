@@ -1,91 +1,543 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Pesquise gírias brasileiras e compartilhe como elas são usadas.">
-  <title>Falatório · Dicionário de gírias</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dicionário de Gírias</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f8f7f2;
+    --surface: #fffefa;
+    --input: #ffffff;
+    --ink: #172440;
+    --muted: #526078;
+    --blue: #243fe0;
+    --blue-hover: #162bb4;
+    --title: #162bb4;
+    --hero: #243fe0;
+    --lime: #e4fc80;
+    --line: #dbdfeb;
+    --input-line: #9da9c7;
+    --soft: #edf0ff;
+    --soft-ink: #2335a4;
+    --warning: #ffe9d9;
+    --warning-ink: #80340b;
+    --notice: #eaf6cf;
+    --notice-ink: #283d12;
+    --error: #a3291b;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #101524;
+    --surface: #181f31;
+    --input: #111827;
+    --ink: #edf1ff;
+    --muted: #b6c1d8;
+    --blue: #4158e9;
+    --blue-hover: #354bd4;
+    --title: #acb9ff;
+    --hero: #22349f;
+    --line: #354058;
+    --input-line: #6d7b9a;
+    --soft: #28345e;
+    --soft-ink: #d1d9ff;
+    --warning: #512f21;
+    --warning-ink: #ffd4b7;
+    --notice: #263a22;
+    --notice-ink: #def4b9;
+    --error: #ffb4a9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.55 system-ui, sans-serif; }
+  button, input, textarea, select { font: inherit; }
+  button, select { cursor: pointer; }
+  button { border: 0; border-radius: 9px; font-weight: 700; }
+  :focus-visible { outline: 3px solid #ef842c; outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  .wrap { width: min(1060px, calc(100% - 40px)); margin-inline: auto; }
+  .top { background: var(--surface); }
+  .top .wrap, .footer .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .top .wrap { min-height: 76px; padding-block: 9px; }
+  .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: -.035em; }
+  .mark { display: grid; place-items: center; flex: none; border-radius: 12px; width: 38px; height: 38px; background: var(--blue); color: white; font: bold 36px/1 Georgia, serif; padding-top: 8px; }
+  .button { padding: 10px 16px; min-height: 44px; }
+  .primary { background: var(--blue); color: white; }
+  .primary:hover { background: var(--blue-hover); }
+  .outline { border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  .outline:hover, .small:hover { background: var(--soft); }
+  .theme { display: grid; place-items: center; width: 44px; padding: 0; }
+  .theme svg { width: 20px; height: 20px; }
+  .hero { position: relative; overflow: hidden; isolation: isolate; background: var(--hero); color: white; }
+  .hero .wrap { padding-block: 54px 42px; }
+  .hero::after {
+    content: "“"; font: bold 34rem/.85 Georgia, serif; color: #ffffff17;
+    position: absolute; right: max(3vw, calc((100vw - 1060px) / 2)); top: -20px; z-index: -1;
+    pointer-events: none;
+  }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font: bold clamp(2.55rem, 7vw, 5.2rem)/.98 Georgia, serif; letter-spacing: -.065em; }
+  .hero p { margin-block: 15px 22px; color: #f0f2ff; }
+  .search { display: flex; align-items: center; gap: 9px; width: min(640px, 100%); padding: 7px; border-radius: 13px; background: var(--input); color: var(--ink); }
+  .search svg { flex: none; margin-left: 9px; }
+  .search input { width: 100%; min-width: 0; border: 0; padding: 7px 3px; color: var(--ink); background: var(--input); }
+  .search button { background: var(--lime); color: #172440; flex: none; }
+  .search button:hover { background: #d8f268; }
+  main { padding-block: 34px 58px; min-height: 405px; }
+  .toolbar { display: flex; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; }
+  h2 { font: bold clamp(1.75rem, 4vw, 2.35rem)/1.15 Georgia, serif; letter-spacing: -.038em; overflow-wrap: anywhere; }
+  .sort { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .875rem; }
+  select { border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--surface); color: var(--ink); min-height: 44px; }
+  .summary { color: var(--muted); font-size: .9rem; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 19px 21px; overflow-wrap: anywhere; }
+  .cardhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  h3 { font: bold 1.8rem/1.1 Georgia, serif; letter-spacing: -.04em; color: var(--title); }
+  .definition { border-top: 1px solid var(--line); margin-top: 13px; padding-top: 12px; }
+  .meta, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+  .meta { margin-top: 9px; color: var(--muted); font-size: .875rem; }
+  .count { padding: 2px 8px; background: var(--soft); color: var(--soft-ink); border-radius: 6px; font-weight: 700; }
+  .state { padding: 2px 8px; background: var(--warning); color: var(--warning-ink); border-radius: 6px; font-size: .875rem; font-weight: 700; }
+  .small { min-height: 36px; padding: 5px 9px; background: var(--soft); color: var(--ink); font-size: .875rem; }
+  .small:hover { box-shadow: inset 0 0 0 1px var(--input-line); }
+  .empty { padding: 22px; border: 1px dashed var(--input-line); border-radius: 13px; }
+  .empty p + p { margin-top: 5px; color: var(--muted); }
+  .footer { padding-block: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
+  .footer strong { color: var(--ink); }
+  .notice { color: var(--notice-ink); background: var(--notice); border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; }
+  dialog { width: min(460px, calc(100% - 30px)); border: 1px solid var(--line); border-radius: 16px; color: var(--ink); padding: 23px; background: var(--surface); }
+  dialog::backdrop { background: #10172bbb; }
+  dialog label { display: block; font-weight: 700; margin-top: 13px; }
+  dialog input, dialog textarea { width: 100%; padding: 9px; border: 1px solid var(--input-line); border-radius: 8px; color: var(--ink); background: var(--input); }
+  dialog textarea { resize: vertical; }
+  dialog .actions { justify-content: flex-end; margin-top: 18px; }
+  .error { margin-top: 8px; color: var(--error); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 650px) {
+    .grid { grid-template-columns: 1fr; }
+    .wrap { width: calc(100% - 28px); }
+    .top .wrap { min-height: 64px; gap: 8px; }
+    .top .actions { justify-content: flex-end; gap: 6px; }
+    .top .button:not(.theme) { padding-inline: 9px; font-size: .875rem; }
+    .brand { font-size: .9rem; }
+    .hero .wrap { padding-block: 40px 30px; }
+    .footer .wrap { align-items: flex-start; flex-direction: column; gap: 4px; }
+  }
+</style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-content">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">“</span>
-        <span>Falatório<span class="brand-period">.</span></span>
-      </div>
-      <button class="button button-outline" id="adicionar" type="button">
-        <span class="plus-icon" aria-hidden="true"></span>
-        Adicionar significado
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="mark" aria-hidden="true">“</span>Dicionário de Gírias</div>
+    <div class="actions">
+      <button class="button outline theme" id="theme-button" type="button" aria-label="Tema escuro" aria-pressed="false">
+        <svg id="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M20.5 15.2A8.8 8.8 0 0 1 8.8 3.5 8.8 8.8 0 1 0 20.5 15.2Z"/>
+        </svg>
+        <svg id="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" hidden>
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>
+        </svg>
       </button>
+      <button class="button outline" id="admin-button" type="button">Acesso ADM</button>
     </div>
-  </header>
+  </div>
+</header>
 
-  <main class="container">
-    <section class="hero" aria-labelledby="titulo">
-      <div class="hero-content">
-        <h1 id="titulo">Dicionário<br>de gírias<span>.</span></h1>
-        <p>Descubra expressões e compartilhe como elas são usadas.</p>
-        <div class="search" role="search" aria-label="Dicionário de gírias">
-          <label for="pesquisa">Pesquisar gíria</label>
-          <div class="search-field">
-            <span class="search-icon" aria-hidden="true"></span>
-            <input id="pesquisa" type="search" placeholder="Ex.: rolê" autocomplete="off" aria-controls="contribuicoes">
-            <button id="limpar" class="icon-button clear-search" type="button" aria-label="Limpar pesquisa" hidden>×</button>
-          </div>
-        </div>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <span class="art-bubble art-back">”</span>
-        <span class="art-bubble art-front">“</span>
-        <span class="art-spark">✳</span>
-      </div>
-    </section>
+<section class="hero" aria-labelledby="title">
+  <div class="wrap">
+    <h1 id="title">Dicionário de Gírias</h1>
+    <p>Pesquise uma gíria ou compartilhe o significado que você conhece.</p>
+    <form class="search" role="search" id="search-form">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>
+      </svg>
+      <label class="sr" for="query">Pesquisar gíria ou significado</label>
+      <input id="query" type="search" maxlength="120" placeholder="Ex.: égua, de boa, mermão" autocomplete="off">
+      <button class="button" type="submit">Buscar</button>
+    </form>
+  </div>
+</section>
 
-    <section class="results" aria-labelledby="titulo-resultados">
-      <div id="confirmacao" role="status"></div>
-      <div class="results-heading">
-        <h2 id="titulo-resultados" tabindex="-1">Contribuições recentes</h2>
-        <p id="quantidade" role="status" aria-atomic="true"></p>
-      </div>
-      <ul class="cards" id="contribuicoes"></ul>
-      <div class="empty-state" id="sem-resultados" hidden>
-        <span class="search-icon empty-icon" aria-hidden="true"></span>
-        <p>Nenhuma gíria encontrada</p>
-        <button class="button button-primary" id="adicionar-pesquisa" type="button">
-          <span class="plus-icon" aria-hidden="true"></span>
-          Adicionar significado
-        </button>
-      </div>
-      <p class="message-error" id="erro-consulta" role="alert"></p>
-    </section>
-  </main>
+<main class="wrap">
+  <div class="toolbar">
+    <h2 id="results-title" tabindex="-1">Gírias do dicionário</h2>
+    <button class="button primary" id="add-button" type="button">＋ Enviar gíria</button>
+  </div>
+  <p class="notice" id="notice" role="status" hidden></p>
+  <div class="toolbar">
+    <p class="summary" id="summary" aria-live="polite"></p>
+    <label class="sort" for="sort">Ordenar por
+      <select id="sort">
+        <option value="relevance">Relevância</option>
+        <option value="recent">Mais recentes</option>
+        <option value="oldest">Mais antigas</option>
+      </select>
+    </label>
+  </div>
+  <div class="grid" id="results"></div>
+</main>
 
-  <footer class="container site-footer">
-    <p>Falatório<span class="brand-period">.</span></p>
-    <p>Dicionário de gírias feito pela comunidade.</p>
-  </footer>
+<footer class="footer">
+  <div class="wrap">
+    <strong>Falatório</strong>
+  </div>
+</footer>
 
-  <dialog id="formulario-dialogo" aria-labelledby="titulo-formulario">
-    <div class="dialog-content">
-      <button class="icon-button close-dialog" id="fechar" type="button" aria-label="Fechar formulário">×</button>
-      <h2 id="titulo-formulario">Adicionar significado</h2>
-      <form id="formulario" novalidate>
-        <div class="form-field">
-          <label for="giria">Gíria</label>
-          <input type="text" id="giria" name="giria" required aria-describedby="erro-giria">
-          <p class="field-error" id="erro-giria"></p>
-        </div>
-        <div class="form-field">
-          <label for="significado">Significado</label>
-          <textarea id="significado" name="significado" rows="5" placeholder="Explique como essa expressão é usada." required aria-describedby="erro-significado"></textarea>
-          <p class="field-error" id="erro-significado"></p>
-        </div>
-        <p class="message-error" id="erro-publicacao" role="alert"></p>
-        <button class="button button-primary publish-button" id="publicar" type="submit">Publicar significado</button>
-      </form>
+<dialog id="add-dialog" aria-labelledby="add-title">
+  <form id="add-form">
+    <h2 id="add-title">Enviar gíria</h2>
+    <label for="term">Gíria</label>
+    <input id="term" maxlength="80" required autofocus>
+    <label for="meaning">Significado</label>
+    <textarea id="meaning" rows="4" maxlength="600" required></textarea>
+    <p class="error" id="add-error" role="alert" hidden></p>
+    <div class="actions">
+      <button class="button outline" type="button" data-close="add-dialog">Cancelar</button>
+      <button class="button primary" type="submit">Enviar</button>
     </div>
-  </dialog>
+  </form>
+</dialog>
+
+<dialog id="admin-dialog" aria-labelledby="admin-title">
+  <form id="admin-form">
+    <h2 id="admin-title">Acesso ADM</h2>
+    <label for="password">Senha</label>
+    <input id="password" type="password" autocomplete="current-password" required autofocus>
+    <p class="error" id="admin-error" role="alert" hidden></p>
+    <div class="actions">
+      <button class="button outline" type="button" data-close="admin-dialog">Cancelar</button>
+      <button class="button primary" type="submit">Ativar modo ADM</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const themeKey = 'dicionario-girias-preview-theme';
+
+  function readTheme(fallback) {
+    try {
+      return JSON.parse(localStorage.getItem(themeKey)) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveTheme(value) {
+    try {
+      localStorage.setItem(themeKey, JSON.stringify(value));
+    } catch {
+      // O tema continua ativo nesta página.
+    }
+  }
+
+  function applyTheme(theme) {
+    const dark = theme === 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    $('theme-button').setAttribute('aria-pressed', String(dark));
+    $('theme-button').title = dark ? 'Ativar tema claro' : 'Ativar tema escuro';
+    $('moon').hidden = dark;
+    $('sun').hidden = !dark;
+  }
+
+  const preferredTheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  applyTheme(readTheme(preferredTheme));
+  $('theme-button').addEventListener('click', () => {
+    const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(theme);
+    saveTheme(theme);
+  });
+
+  let terms = null;
+  let admin = false;
+  let currentLoad;
+  let query = '';
+  const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeZone: 'America/Fortaleza' });
+  const tidy = value => value.trim().replace(/\s+/g, ' ');
+  const identity = value => tidy(value).normalize('NFC').toLocaleLowerCase('pt-BR');
+  const normalizeSearch = value => identity(value).normalize('NFD')
+    .replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const submissionCount = count => count === 1 ? '1 envio' : count + ' envios';
+
+  async function request(path, options) {
+    const response = await fetch('/api/girias' + path, options);
+    if (!response.ok) {
+      const problem = await response.json().catch(() => null);
+      throw new Error(problem?.detail || 'Não foi possível completar a solicitação.');
+    }
+    return response.status === 204 ? null : response.json();
+  }
+
+  function send(path, method, data) {
+    return request(path, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+  }
+
+  async function loadTerms() {
+    if (window.location.protocol === 'file:') {
+      $('summary').textContent = 'Inicie a aplicação com iniciar.ps1.';
+      notify('Depois, abra http://localhost:8080/ para consultar e enviar gírias.');
+      return;
+    }
+    currentLoad?.abort();
+    const controller = new AbortController();
+    currentLoad = controller;
+    try {
+      const catalog = await request('', { signal: controller.signal });
+      if (controller.signal.aborted) return;
+      terms = catalog.terms;
+      admin = catalog.admin;
+      render();
+    } catch {
+      if (!controller.signal.aborted) {
+        $('summary').textContent = 'Não foi possível carregar as gírias.';
+        notify('Recarregue a página para tentar consultar o banco novamente.');
+      }
+    }
+  }
+
+  function node(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  function distance(a, b) {
+    // Distância de edição com suporte à troca de duas letras vizinhas.
+    const rows = [Array.from({ length: b.length + 1 }, (_, i) => i)];
+    for (let i = 1; i <= a.length; i++) {
+      const row = [i];
+      for (let j = 1; j <= b.length; j++) {
+        row[j] = Math.min(rows[i - 1][j] + 1, row[j - 1] + 1,
+          rows[i - 1][j - 1] + Number(a[i - 1] !== b[j - 1]));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+          row[j] = Math.min(row[j], rows[i - 2][j - 2] + 1);
+        }
+      }
+      rows.push(row);
+    }
+    return rows[a.length][b.length];
+  }
+
+  function tokenScore(token, word) {
+    if (token === word) return 12;
+    if (word.startsWith(token)) return 9;
+    if (token.length >= 2 && word.includes(token)) return 6;
+    if (token.length < 3) return 0;
+    const limit = token.length > 5 ? 2 : 1;
+    return Math.abs(token.length - word.length) <= limit && distance(token, word) <= limit ? 3 : 0;
+  }
+
+  function matchScore(term, definitions, search) {
+    if (!search) return 0;
+    const name = normalizeSearch(term.name);
+    if (search === name) return 100;
+    if (name.startsWith(search)) return 80;
+    if (name.includes(search)) return 65;
+    const tokens = search.split(' ');
+    const nameWords = name.split(' ');
+    const definitionWords = definitions.map(item => normalizeSearch(item.text).split(' '));
+    const candidates = [nameWords, ...definitionWords.map(words => [...nameWords, ...words])];
+    let best = 0;
+    for (const words of candidates) {
+      const scores = tokens.map(token => words.reduce((score, word) =>
+        Math.max(score, tokenScore(token, word) * (nameWords.includes(word) ? 2 : 1)), 0));
+      if (scores.every(Boolean)) best = Math.max(best, scores.reduce((sum, score) => sum + score, 0) / scores.length);
+    }
+    return best || -1;
+  }
+
+  function notify(text) {
+    $('notice').textContent = text;
+    $('notice').hidden = !text;
+  }
+
+  function showError(id, text) {
+    $(id).textContent = text;
+    $(id).hidden = !text;
+  }
+
+  function moderationButton(item, label, path) {
+    const button = node('button', 'small', item.banned ? 'Desbanir ' + label : 'Banir ' + label);
+    button.type = 'button';
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      const banned = !item.banned;
+      try {
+        await send(path, 'PATCH', { banned });
+        notify(banned ? 'Conteúdo banido.' : 'Banimento removido.');
+        await loadTerms();
+        $('results-title').focus();
+      } catch (error) {
+        notify(error.message);
+      } finally {
+        button.disabled = false;
+      }
+    });
+    return button;
+  }
+
+  function buildCard(term, definitions) {
+    const card = node('article', 'card');
+    const header = node('div', 'cardhead');
+    header.append(node('h3', '', term.name));
+    if (admin) {
+      const actions = node('div', 'actions');
+      if (term.banned) actions.append(node('span', 'state', 'Gíria banida'));
+      actions.append(moderationButton(term, 'gíria', '/' + term.id));
+      header.append(actions);
+    }
+    card.append(header);
+    if (!definitions.length) card.append(node('p', 'definition', 'Nenhum significado disponível.'));
+    for (const definition of definitions) {
+      const block = node('div', 'definition');
+      const meta = node('div', 'meta');
+      const time = node('time', '', dateFormat.format(new Date(definition.date)));
+      time.dateTime = definition.date;
+      meta.append(time, node('span', 'count', submissionCount(definition.count)));
+      if (admin) {
+        if (definition.banned) meta.append(node('span', 'state', 'Significado banido'));
+        meta.append(moderationButton(definition, 'significado', '/' + term.id + '/significados/' + definition.id));
+      }
+      block.append(node('p', '', definition.text), meta);
+      card.append(block);
+    }
+    return card;
+  }
+
+  function render() {
+    if (!terms) return;
+    const order = $('sort').value;
+    const search = normalizeSearch(query);
+    const entries = [];
+    for (const term of terms) {
+      if (term.banned && !admin) continue;
+      const definitions = term.definitions.filter(definition => admin || !definition.banned);
+      const score = matchScore(term, definitions, search);
+      if (score < 0 || (query && !search)) continue;
+      definitions.sort((a, b) => order === 'oldest' ? Date.parse(a.date) - Date.parse(b.date) : Date.parse(b.date) - Date.parse(a.date));
+      entries.push({ term, definitions, score, date: definitions[0]?.date });
+    }
+    entries.sort((a, b) => {
+      if (order === 'relevance' && a.score !== b.score) return b.score - a.score;
+      const byDate = !a.date || !b.date
+        ? Number(Boolean(b.date)) - Number(Boolean(a.date))
+        : order === 'oldest' ? Date.parse(a.date) - Date.parse(b.date) : Date.parse(b.date) - Date.parse(a.date);
+      return byDate || a.term.name.localeCompare(b.term.name, 'pt-BR');
+    });
+    $('admin-button').textContent = admin ? 'Sair do modo ADM' : 'Acesso ADM';
+    $('results-title').textContent = query ? 'Resultados para “' + query + '”' : 'Gírias do dicionário';
+    const count = entries.length;
+    $('summary').textContent = count === 1 ? '1 gíria encontrada' : count + ' gírias encontradas';
+    $('results').replaceChildren();
+    if (!count) {
+      const empty = node('div', 'empty');
+      empty.append(node('p', '', 'Nenhuma gíria encontrada.'),
+        node('p', '', 'Tente outro termo ou envie a gíria que está procurando.'));
+      $('results').append(empty);
+      return;
+    }
+    $('results').append(...entries.map(entry => buildCard(entry.term, entry.definitions)));
+  }
+
+  function updateSearch() {
+    query = tidy($('query').value);
+    notify('');
+    render();
+  }
+
+  $('search-form').addEventListener('submit', event => {
+    event.preventDefault();
+    updateSearch();
+  });
+  $('query').addEventListener('input', updateSearch);
+  $('sort').addEventListener('change', render);
+  $('add-button').addEventListener('click', () => {
+    $('add-form').reset();
+    showError('add-error', '');
+    $('add-dialog').showModal();
+  });
+
+  $('add-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const name = tidy($('term').value);
+    const text = tidy($('meaning').value);
+    if (!normalizeSearch(name) || !text) {
+      showError('add-error', 'Preencha a gíria com letras ou números e informe o significado.');
+      return;
+    }
+    const button = $('add-form').querySelector('button[type="submit"]');
+    if (button.disabled) return;
+    button.disabled = true;
+    showError('add-error', '');
+    try {
+      const result = await send('', 'POST', { name, text });
+      $('add-dialog').close();
+      $('query').value = result.name;
+      query = result.name;
+      notify(result.count > 1 ? 'Significado já existente. Total atualizado para ' + submissionCount(result.count) + '.' : 'Significado enviado.');
+      await loadTerms();
+    } catch (error) {
+      showError('add-error', error.message);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $('admin-button').addEventListener('click', async () => {
+    if (admin) {
+      $('admin-button').disabled = true;
+      try {
+        await request('/sessao', { method: 'DELETE' });
+        admin = false;
+        terms = null;
+        $('results').replaceChildren();
+        $('summary').textContent = 'Carregando gírias…';
+        $('admin-button').textContent = 'Acesso ADM';
+        notify('Modo ADM encerrado.');
+        await loadTerms();
+      } catch (error) {
+        notify(error.message);
+      } finally {
+        $('admin-button').disabled = false;
+      }
+      return;
+    }
+    $('admin-form').reset();
+    showError('admin-error', '');
+    $('admin-dialog').showModal();
+  });
+
+  $('admin-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = $('admin-form').querySelector('button[type="submit"]');
+    if (button.disabled) return;
+    button.disabled = true;
+    showError('admin-error', '');
+    try {
+      await send('/sessao', 'POST', { password: $('password').value });
+      $('admin-dialog').close();
+      $('admin-form').reset();
+      notify('Modo ADM ativo.');
+      await loadTerms();
+    } catch (error) {
+      showError('admin-error', error.message);
+      $('password').focus();
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  for (const button of document.querySelectorAll('[data-close]')) {
+    button.addEventListener('click', () => $(button.dataset.close).close());
+  }
+
+  $('summary').textContent = 'Carregando gírias…';
+  loadTerms();
+</script>
 </body>
 </html>

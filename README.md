@@ -1,58 +1,40 @@
 # Falatório
 
-Dicionário coletivo de gírias. O front-end em HTML, CSS e JavaScript consulta e publica contribuições pela API Spring Boot. Os dados são compartilhados pelo PostgreSQL. A API foi adaptada da [base para projetos API](https://github.com/joseeric26/base-para-projetos-api).
+Dicionário coletivo de gírias. O Spring Boot serve a interface e a API no mesmo endereço. O PostgreSQL guarda as gírias, os significados e o total de envios de cada par.
 
-## Execute no Windows
+## Executar no Windows
 
-Você precisa de JDK 25 ou superior no `JAVA_HOME` e de um servidor PostgreSQL. O Maven Wrapper baixa a versão do Maven usada pelo projeto.
-
-1. No PostgreSQL, crie um banco vazio com um usuário que possa criar tabelas nesse banco.
-
-   ```sql
-   CREATE DATABASE falatorio;
-   ```
-
-2. No PowerShell, a partir da raiz do projeto, configure a conexão e inicie a aplicação. O exemplo usa o usuário `postgres` e a porta padrão `5432`. Informe a senha quando solicitada.
+1. No PostgreSQL, execute `00_criar_banco.sql` uma vez caso o banco `dicionario_girias` ainda não exista. Use um usuário com acesso de leitura e escrita nas tabelas e permissão para criá-las no primeiro uso.
+2. Abra o PowerShell na raiz do projeto e execute o comando abaixo. O script procura um JDK 17 ou superior no `JAVA_HOME`, na pasta `.jdks` do usuário ou no `PATH`. Ele usa o Maven instalado e pede a senha do PostgreSQL.
 
    ```powershell
-   $env:DB_URL = 'jdbc:postgresql://localhost:5432/falatorio'
-   $env:DB_USER = 'postgres'
-   $senhaBanco = Read-Host 'Senha do PostgreSQL' -AsSecureString
-   $env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', $senhaBanco).Password
-   Set-Location api
-   .\mvnw.cmd spring-boot:run
+   .\iniciar.ps1
    ```
 
-3. Abra [http://localhost:8080/](http://localhost:8080/). O Spring serve a página e a API no mesmo endereço. O Flyway cria a tabela e insere as quatro contribuições de exemplo uma vez por banco.
+3. Quando o terminal mostrar que a aplicação iniciou, abra [http://localhost:8080/](http://localhost:8080/). Faça envios pelo botão **Enviar gíria**. A busca e a ordenação usam os registros carregados do banco.
 
-Em Linux ou macOS, configure as mesmas variáveis de ambiente e execute `sh ./mvnw spring-boot:run` na pasta `api`. Após editar o front-end, reinicie o processo Maven para que ele copie os três arquivos novamente. As contribuições criadas no protótipo continuam no navegador onde foram digitadas. A API começa com os exemplos do banco.
+Por padrão, a API usa `localhost:5432/dicionario_girias` com o usuário `postgres`. Se o seu PostgreSQL estiver em outra porta ou usar outro banco ou usuário, configure `DB_URL` no formato `jdbc:postgresql://localhost:5433/dicionario_girias` e `DB_USER` antes de executar o script.
 
-## Pontos de partida
+Na inicialização, a API executa os scripts `01_ddl.sql` e `01b_ddl_significados.sql` para criar as tabelas que faltam. Para preencher as gírias de exemplo, execute `02_dml.sql` no banco `dicionario_girias` depois da primeira inicialização. Os dados salvos na antiga prévia permanecem no armazenamento do navegador.
 
-| Arquivo ou pasta | O que editar |
-| --- | --- |
-| `index.html`, `style.css`, `script.js` | Interface e chamadas à API |
-| `api/src/main/java/com/trabalho/contribuicoes` | Controlador, regras de busca e publicação, entidade e repositório JPA |
-| `api/src/main/resources/db/migration` | Próximas alterações de schema. Adicione uma nova migração para cada mudança |
-| `api/src/main/resources/application.properties` | Configuração do Spring e variáveis de conexão |
+Para habilitar a moderação, configure `ADMIN_PASSWORD` no mesmo terminal antes de iniciar a API. O botão **Acesso ADM** abre uma sessão autenticada para banir e desbanir gírias ou significados.
 
-## Endpoints
+## API
 
 | Método e caminho | Comportamento |
 | --- | --- |
-| `GET /api/contribuicoes` | Lista contribuições da mais recente para a mais antiga |
-| `GET /api/contribuicoes?q=role` | Busca pelo nome da gíria, ignorando maiúsculas e acentos. Use `exata=true` para igualdade |
-| `POST /api/contribuicoes` | Recebe `giria` e `significado` no JSON. Retorna `201` com a definição e o horário atribuído pelo servidor, ou `400` se houver campos obrigatórios em branco |
+| `GET /api/girias` | Retorna as gírias e seus significados, com data do primeiro envio e contagem |
+| `POST /api/girias` | Publica um significado ou incrementa a contagem de um par já cadastrado |
+| `POST /api/girias/sessao` | Recebe `password` e inicia a sessão ADM |
+| `DELETE /api/girias/sessao` | Encerra a sessão ADM |
+| `PATCH /api/girias/{giria}` | Recebe `banned` e atualiza a visibilidade da gíria |
+| `PATCH /api/girias/{giria}/significados/{significado}` | Recebe `banned` e atualiza a visibilidade desse significado para a gíria |
 
-Exemplo de corpo para publicação.
+Exemplo de publicação com `Content-Type: application/json`.
 
 ```json
 {
-  "giria": "De boa",
-  "significado": "Quer dizer que está tudo tranquilo."
+  "name": "De boa",
+  "text": "Quer dizer que está tudo tranquilo."
 }
 ```
-
-## Testes
-
-Na pasta `api`, execute `.\mvnw.cmd test` no Windows ou `sh ./mvnw test` no Linux ou macOS. Os testes usam H2 em memória e executam as mesmas migrações da aplicação, sem precisar de um PostgreSQL para a suíte.
