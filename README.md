@@ -1,5 +1,7 @@
 # Falatório
 
+**Versão 1.0** — primeira entrega do projeto.
+
 Dicionário coletivo de gírias. O Spring Boot serve a interface web e a API REST na mesma origem. O PostgreSQL guarda as gírias, os significados e os vínculos N:N.
 
 **Repositório da entrega** [Falatório no GitHub](https://github.com/joseeric26/Dicionario-de-girias)
