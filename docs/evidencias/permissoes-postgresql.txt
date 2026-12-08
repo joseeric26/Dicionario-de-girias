@@ -1,0 +1,25 @@
+Teste de permissoes do Falatorio - 2026-12-08
+PostgreSQL 18.6, banco temporario em modo standalone.
+Scripts usados: 01_ddl.sql, 01b_ddl_significados.sql, 02_dml.sql,
+04_papeis.sql (duas execucoes) e database/testar_permissoes.sql.
+Trechos da saida com os valores retornados e a mensagem do servidor.
+O teste captura insufficient_privilege e registra SQLSTATE e SQLERRM.
+
+SELECT como falatorio_analista
+papel = "falatorio_analista"
+nome = "De boa"
+texto = "Tranquilo, sem preocupacao"
+total_envios = "4"
+papel = "falatorio_analista"
+nome = "De boa"
+texto = "Tudo certo, sem estresse."
+total_envios = "2"
+
+DELETE como falatorio_analista
+NOTICE:  DELETE [42501]: permission denied for table giria_significado
+
+Verificacao apos o ROLLBACK
+admin_crud = "t"
+analista_leitura = "t"
+analista_sem_escrita = "t"
+vinculos = "8"
