@@ -4,6 +4,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -23,6 +25,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -42,16 +45,19 @@ public class DicionarioController {
     }
 
     @GetMapping
-    public ResponseEntity<Catalogo> listar(HttpServletRequest request) {
+    public ResponseEntity<Catalogo> listar(@RequestParam(name = "q", defaultValue = "") String consulta,
+            HttpServletRequest request) {
         boolean admin = ehAdmin(request);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(new Catalogo(admin, dicionario.listar(admin)));
+                .body(new Catalogo(admin, dicionario.pesquisar(admin, consulta)));
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public Dicionario.Envio publicar(@Valid @RequestBody NovoEnvio dados, HttpServletRequest request) {
-        return dicionario.publicar(dados.name(), dados.text(), ehAdmin(request));
+    public Dicionario.Envio publicar(@RequestBody NovoEnvio dados, HttpServletRequest request) {
+        String giria = exigirTexto(dados.giria(), "giria", 80);
+        String significado = exigirTexto(dados.significado(), "significado", 600);
+        return dicionario.publicar(giria, significado, ehAdmin(request));
     }
 
     @PostMapping(path = "/sessao", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -104,9 +110,18 @@ public class DicionarioController {
         }
     }
 
+    private static String exigirTexto(JsonNode campo, String nome, int limite) {
+        String texto = campo == null ? null : campo.textValue();
+        if (texto == null || texto.isBlank() || texto.length() > limite) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "O campo %s deve ser um texto não vazio de até %d caracteres.".formatted(nome, limite));
+        }
+        return texto;
+    }
+
     public record Catalogo(boolean admin, List<Dicionario.Giria> terms) {}
 
-    public record NovoEnvio(@NotBlank @Size(max = 80) String name, @NotBlank @Size(max = 600) String text) {}
+    public record NovoEnvio(@JsonAlias("name") JsonNode giria, @JsonAlias("text") JsonNode significado) {}
 
     public record Credenciais(@NotBlank @Size(max = 1024) String password) {}
 

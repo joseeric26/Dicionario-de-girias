@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 686" width="960" height="686" role="img" aria-labelledby="titulo descricao">
+  <title id="titulo">Diagrama de componentes do Falatório</title>
+  <desc id="descricao">A interface web no navegador chama a API REST. No Spring Boot, DicionarioController chama o serviço Dicionario, que usa JdbcTemplate e o driver JDBC para acessar o PostgreSQL.</desc>
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#365879" stroke-width="1.5"/>
+    </marker>
+    <g id="icone-componente" fill="#fff" stroke="#365879" stroke-width="1.6">
+      <rect x="7" width="24" height="27" rx="2"/>
+      <rect y="5" width="13" height="6" rx="1"/>
+      <rect y="16" width="13" height="6" rx="1"/>
+    </g>
+  </defs>
+
+  <rect width="960" height="686" fill="#fff"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#142c45">
+    <text x="56" y="58" font-size="32" font-weight="700">Diagrama de componentes do Falatório</text>
+
+    <rect x="99" y="215" width="762" height="321" rx="16" fill="#f0f5fa" stroke="#a9bacb" stroke-width="1.6"/>
+    <text x="120" y="243" font-size="16" font-weight="700" fill="#365879">Aplicação Spring Boot</text>
+
+    <g fill="none" stroke="#365879" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#seta)">
+      <path d="M 480 172 V 253"/>
+      <path d="M 480 321 V 349"/>
+      <path d="M 480 417 V 445"/>
+      <path d="M 480 513 V 580"/>
+    </g>
+    <g font-size="17" fill="#365879">
+      <text x="505" y="201">HTTP e JSON · /api/girias</text>
+      <text x="505" y="563">JDBC · SQL parametrizado</text>
+    </g>
+
+    <g fill="#fff" stroke="#365879" stroke-width="1.8">
+      <rect x="252" y="100" width="456" height="72" rx="8"/>
+      <rect x="252" y="253" width="456" height="68" rx="8"/>
+      <rect x="252" y="349" width="456" height="68" rx="8"/>
+      <rect x="252" y="445" width="456" height="68" rx="8"/>
+    </g>
+    <use href="#icone-componente" x="657" y="118"/>
+    <use href="#icone-componente" x="657" y="268"/>
+    <use href="#icone-componente" x="657" y="364"/>
+    <use href="#icone-componente" x="657" y="460"/>
+
+    <g font-size="23" font-weight="700">
+      <text x="274" y="130">Interface web</text>
+      <text x="274" y="281">API REST</text>
+      <text x="274" y="377">Regras de negócio</text>
+      <text x="274" y="473">Persistência</text>
+    </g>
+    <g font-size="17" fill="#3f5670">
+      <text x="274" y="154">HTML, CSS e JavaScript no navegador</text>
+      <text x="274" y="303">DicionarioController · sessão ADM</text>
+      <text x="274" y="399">Dicionario · catálogo, envio e moderação</text>
+      <text x="274" y="495">JdbcTemplate e driver PostgreSQL</text>
+    </g>
+
+    <path d="M 252 593 C 252 575 708 575 708 593 V 642 C 708 660 252 660 252 642 Z" fill="#eaf5ef" stroke="#396451" stroke-width="1.8"/>
+    <path d="M 252 593 C 252 611 708 611 708 593" fill="none" stroke="#396451" stroke-width="1.8"/>
+    <text x="480" y="627" font-size="23" font-weight="700" text-anchor="middle">PostgreSQL</text>
+    <text x="480" y="648" font-size="17" fill="#396451" text-anchor="middle">Banco dicionario_girias</text>
+  </g>
+</svg>

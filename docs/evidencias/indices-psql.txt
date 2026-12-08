@@ -1,0 +1,68 @@
+PostgreSQL 18.6 | banco temporario | 2026-12-08
+$ psql -X -A -F " | " -P pager=off -f database/testar_indices.sql
+
+BEGIN
+DO
+ANALYZE
+ANALYZE
+=== Carga de exemplo antes dos indices ===
+girias | vinculos
+6 | 8
+(1 row)
+QUERY PLAN
+Seq Scan on giria  (cost=0.00..1.07 rows=1 width=23)
+  Filter: (nome_normalizado ~~ '%boa%'::text)
+(2 rows)
+QUERY PLAN
+Sort  (cost=1.20..1.22 rows=8 width=33)
+  Sort Key: data_primeiro_envio DESC
+  ->  Seq Scan on giria_significado  (cost=0.00..1.08 rows=8 width=33)
+(3 rows)
+SAVEPOINT
+CREATE EXTENSION
+CREATE INDEX
+CREATE INDEX
+=== Carga de exemplo depois dos indices ===
+QUERY PLAN
+Seq Scan on giria  (cost=0.00..1.07 rows=1 width=23)
+  Filter: (nome_normalizado ~~ '%boa%'::text)
+(2 rows)
+QUERY PLAN
+Sort  (cost=1.20..1.22 rows=8 width=33)
+  Sort Key: data_primeiro_envio DESC
+  ->  Seq Scan on giria_significado  (cost=0.00..1.08 rows=8 width=33)
+(3 rows)
+ROLLBACK
+INSERT 0 10000
+INSERT 0 10000
+ANALYZE
+ANALYZE
+=== Carga ampliada antes dos indices ===
+girias | vinculos
+10006 | 10008
+(1 row)
+QUERY PLAN
+Seq Scan on giria  (cost=0.00..219.07 rows=1 width=41)
+  Filter: (nome_normalizado ~~ '%boa%'::text)
+(2 rows)
+QUERY PLAN
+Sort  (cost=849.05..874.07 rows=10008 width=33)
+  Sort Key: data_primeiro_envio DESC
+  ->  Seq Scan on giria_significado  (cost=0.00..184.08 rows=10008 width=33)
+(3 rows)
+CREATE EXTENSION
+CREATE INDEX
+CREATE INDEX
+=== Carga ampliada depois dos indices ===
+QUERY PLAN
+Bitmap Heap Scan on giria  (cost=12.81..16.83 rows=1 width=41)
+  Recheck Cond: (nome_normalizado ~~ '%boa%'::text)
+  ->  Bitmap Index Scan on idx_giria_nome_trgm  (cost=0.00..12.81 rows=1 width=0)
+        Index Cond: (nome_normalizado ~~ '%boa%'::text)
+(4 rows)
+QUERY PLAN
+Index Scan using idx_giria_significado_data on giria_significado  (cost=0.29..357.40 rows=10008 width=33)
+(1 row)
+ROLLBACK
+
+Codigo de saida do psql: 0

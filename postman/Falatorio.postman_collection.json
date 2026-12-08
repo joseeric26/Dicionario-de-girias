@@ -1,0 +1,621 @@
+{
+  "info": {
+    "name": "Falatório — API e moderação",
+    "description": "Execute em um banco de teste com a carga de 02_dml.sql. Preencha adminPassword em um ambiente local do Postman para os cenários de moderação.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Pesquisa pública sem distinção de caixa e acentos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Somente Égua com definições públicas\", () => {",
+              "    const {admin, terms} = pm.response.json();",
+              "    pm.expect(admin).to.eql(false);",
+              "    pm.expect(terms.map(term => term.name)).to.eql([\"Égua\"]);",
+              "    pm.expect(terms[0].definitions.length).to.be.greaterThan(0);",
+              "    pm.expect(terms[0].definitions.every(item => !item.banned)).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/girias?q=eGuA",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "eGuA"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Envio válido",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const id = String(Date.now());",
+              "const giria = \"Gíria Postman \" + id;",
+              "const significado = \"Definição de teste \" + id;",
+              "pm.collectionVariables.set(\"giriaTeste\", giria);",
+              "pm.collectionVariables.set(\"significadoTeste\", significado);",
+              "pm.collectionVariables.set(\"consultaGiria\", encodeURIComponent(giria));",
+              "pm.collectionVariables.set(\"consultaSignificado\", encodeURIComponent(significado));",
+              "pm.collectionVariables.set(\"giriaReenvio\", \"  \" + giria.toUpperCase().replace(/ /g, \"   \") + \"  \");",
+              "pm.collectionVariables.set(\"significadoReenvio\", significado.toLowerCase());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Cria um vínculo com um envio\", () => {",
+              "    pm.expect(pm.response.json()).to.deep.eql({name: pm.collectionVariables.get(\"giriaTeste\"), count: 1});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"giria\": \"{{giriaTeste}}\",\n  \"significado\": \"{{significadoTeste}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/girias",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Pesquisa pelo texto e registro da data original",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"A definição é encontrável por trecho do texto\", () => {",
+              "    const {terms} = pm.response.json();",
+              "    pm.expect(terms).to.have.lengthOf(1);",
+              "    const term = terms[0];",
+              "    pm.expect(term.definitions).to.have.lengthOf(1);",
+              "    const definition = term.definitions[0];",
+              "    pm.expect(definition.text).to.eql(pm.collectionVariables.get(\"significadoTeste\"));",
+              "    pm.expect(definition.count).to.eql(1);",
+              "    pm.expect(Number.isNaN(Date.parse(definition.date))).to.eql(false);",
+              "    pm.collectionVariables.set(\"idGiria\", String(term.id));",
+              "    pm.collectionVariables.set(\"idSignificado\", String(definition.id));",
+              "    pm.collectionVariables.set(\"dataOriginal\", definition.date);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/girias?q={{consultaSignificado}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "{{consultaSignificado}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Envio inválido com gíria em branco",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Detalhe aponta o campo giria\", () => pm.expect(pm.response.json().detail).to.include(\"giria\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"giria\": \"   \",\n  \"significado\": \"Definição de teste.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/girias",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Envio inválido com significado numérico",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Detalhe aponta o campo significado\", () => pm.expect(pm.response.json().detail).to.include(\"significado\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"giria\": \"Gíria inválida\",\n  \"significado\": 99\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/girias",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Reenvio com variação de caixa e espaços",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Incrementa a contagem do par existente\", () => {",
+              "    pm.expect(pm.response.json()).to.deep.eql({name: pm.collectionVariables.get(\"giriaTeste\"), count: 2});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"giria\": \"{{giriaReenvio}}\",\n  \"significado\": \"{{significadoReenvio}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/girias",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Consulta após reenvio",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Conserva o vínculo e a data do primeiro envio\", () => {",
+              "    const {terms} = pm.response.json();",
+              "    pm.expect(terms).to.have.lengthOf(1);",
+              "    pm.expect(terms[0].definitions).to.have.lengthOf(1);",
+              "    const definition = terms[0].definitions[0];",
+              "    pm.expect(String(terms[0].id)).to.eql(pm.collectionVariables.get(\"idGiria\"));",
+              "    pm.expect(String(definition.id)).to.eql(pm.collectionVariables.get(\"idSignificado\"));",
+              "    pm.expect(definition.date).to.eql(pm.collectionVariables.get(\"dataOriginal\"));",
+              "    pm.expect(definition.count).to.eql(2);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/girias?q={{consultaGiria}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "{{consultaGiria}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Moderação sem sessão",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"banned\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/girias/{{idGiria}}/significados/{{idSignificado}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias",
+            "{{idGiria}}",
+            "significados",
+            "{{idSignificado}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Abrir sessão ADM",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"password\": \"{{adminPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/girias/sessao",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias",
+            "sessao"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Banir vínculo como ADM",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"banned\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/girias/{{idGiria}}/significados/{{idSignificado}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias",
+            "{{idGiria}}",
+            "significados",
+            "{{idSignificado}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "ADM consulta o vínculo banido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Sessão ADM preserva acesso ao vínculo banido\", () => {",
+              "    const {admin, terms} = pm.response.json();",
+              "    pm.expect(admin).to.eql(true);",
+              "    pm.expect(terms).to.have.lengthOf(1);",
+              "    pm.expect(terms[0].definitions[0].banned).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/girias?q={{consultaSignificado}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "{{consultaSignificado}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Encerrar sessão ADM",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/girias/sessao",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias",
+            "sessao"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Pesquisa pública omite o significado banido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"O texto banido não faz a gíria aparecer na busca pública\", () => {",
+              "    pm.expect(pm.response.json()).to.deep.eql({admin: false, terms: []});",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/girias?q={{consultaSignificado}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "{{consultaSignificado}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Reenvio público de vínculo banido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"giria\": \"{{giriaTeste}}\",\n  \"significado\": \"{{significadoTeste}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/girias",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "girias"
+          ]
+        }
+      }
+    }
+  ]
+}

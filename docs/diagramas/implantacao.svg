@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 690" width="960" height="690" role="img" aria-labelledby="titulo descricao">
+  <title id="titulo">Diagrama de implantação UML do Falatório</title>
+  <desc id="descricao">O navegador acessa a página e a API por HTTP em 127.0.0.1 na porta 8080. A JVM executa o JAR Spring Boot com Tomcat embutido. A aplicação se conecta via JDBC ao servidor PostgreSQL, na porta 5432 por padrão. Na implantação local, os nós podem estar na mesma máquina.</desc>
+  <rect width="960" height="690" fill="#fff"/>
+
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#142c45">
+    <text x="56" y="58" font-size="32" font-weight="700">Diagrama de implantação UML do Falatório</text>
+
+    <g fill="none" stroke="#365879" stroke-width="2.2">
+      <path d="M 480 194 V 259"/>
+      <path d="M 480 447 V 519"/>
+    </g>
+    <g font-size="17" fill="#365879">
+      <text x="504" y="220" font-weight="700">HTTP · 127.0.0.1:8080</text>
+      <text x="504" y="243">Entrega da página e acesso à API REST</text>
+      <text x="504" y="476" font-weight="700">JDBC · localhost:5432</text>
+      <text x="504" y="499">Conexão padrão com o PostgreSQL</text>
+    </g>
+
+    <g stroke="#365879" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M 243 100 L 258 89 H 732 L 717 100 Z M 717 100 L 732 89 V 183 L 717 194 Z" fill="#dce8f4"/>
+      <rect x="243" y="100" width="474" height="94" fill="#f2f6fb"/>
+
+      <path d="M 243 270 L 258 259 H 732 L 717 270 Z M 717 270 L 732 259 V 436 L 717 447 Z" fill="#dce8f4"/>
+      <rect x="243" y="270" width="474" height="177" fill="#f2f6fb"/>
+    </g>
+    <g stroke="#396451" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M 243 530 L 258 519 H 732 L 717 530 Z M 717 530 L 732 519 V 624 L 717 635 Z" fill="#d7ece0"/>
+      <rect x="243" y="530" width="474" height="105" fill="#eaf5ef"/>
+    </g>
+
+    <g font-size="15" fill="#365879">
+      <text x="267" y="123">«executionEnvironment»</text>
+      <text x="267" y="293">«executionEnvironment»</text>
+      <text x="267" y="553" fill="#396451">«executionEnvironment»</text>
+    </g>
+    <g font-size="23" font-weight="700">
+      <text x="267" y="151">Navegador</text>
+      <text x="267" y="321">JVM · Java 17 ou superior</text>
+      <text x="267" y="581">Servidor PostgreSQL</text>
+    </g>
+    <g font-size="17" fill="#3f5670">
+      <text x="267" y="176">Carrega index.html e executa o JavaScript</text>
+      <text x="267" y="346">Spring Boot · Tomcat embutido</text>
+      <text x="267" y="608" fill="#396451">Banco dicionario_girias</text>
+    </g>
+
+    <path d="M 267 362 H 672 L 691 381 V 428 H 267 Z M 672 362 V 381 H 691" fill="#fff" stroke="#365879" stroke-width="1.5" stroke-linejoin="round"/>
+    <text x="284" y="384" font-size="15" fill="#365879">«artifact»</text>
+    <text x="284" y="412" font-size="18" font-weight="700">falatorio-api-0.0.1-SNAPSHOT.jar</text>
+
+    <text x="480" y="669" font-size="16" fill="#3f5670" text-anchor="middle">Na execução local, os três nós podem compartilhar a mesma máquina.</text>
+  </g>
+</svg>

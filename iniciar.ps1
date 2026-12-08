@@ -39,7 +39,7 @@ try {
     }
 
     if ([string]::IsNullOrEmpty($env:DB_PASSWORD)) {
-        $usuarioBanco = if ($env:DB_USER) { $env:DB_USER } else { 'postgres' }
+        $usuarioBanco = if ($env:DB_USER) { $env:DB_USER } else { 'falatorio_app' }
         $senhaBanco = Read-Host "Senha do PostgreSQL para $usuarioBanco" -AsSecureString
         $env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', $senhaBanco).Password
     }

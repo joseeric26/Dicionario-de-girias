@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Falatório — API e moderação" tests="14" time="0.121">
+  <testsuite name="Pesquisa pública sem distinção de caixa e acentos" id="b671d6e7-384d-4d3e-b68f-5f19d4342d7c" timestamp="2026-12-08T19:10:26.892Z" tests="2" failures="0" errors="0" time="0.021">
+    <testcase name="HTTP 200" time="0.021" classname="PesquisaPublicaSemDistincaoDeCaixaEAcentos"/>
+    <testcase name="Somente Égua com definições públicas" time="0.021" classname="PesquisaPublicaSemDistincaoDeCaixaEAcentos"/>
+  </testsuite>
+  <testsuite name="Envio válido" id="36fb1bc6-a7ba-4333-845a-a367535109cc" timestamp="2026-12-08T19:10:26.892Z" tests="2" failures="0" errors="0" time="0.027">
+    <testcase name="HTTP 201" time="0.027" classname="EnvioValido"/>
+    <testcase name="Cria um vínculo com um envio" time="0.027" classname="EnvioValido"/>
+  </testsuite>
+  <testsuite name="Pesquisa pelo texto e registro da data original" id="80c78fd1-36df-4e79-99e8-f345dabb0551" timestamp="2026-12-08T19:10:26.892Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 200" time="0.005" classname="PesquisaPeloTextoERegistroDaDataOriginal"/>
+    <testcase name="A definição é encontrável por trecho do texto" time="0.005" classname="PesquisaPeloTextoERegistroDaDataOriginal"/>
+  </testsuite>
+  <testsuite name="Envio inválido com gíria em branco" id="db5eec9e-9c6c-4080-8548-4886160446a6" timestamp="2026-12-08T19:10:26.892Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 400" time="0.005" classname="EnvioInvalidoComGiriaEmBranco"/>
+    <testcase name="Detalhe aponta o campo giria" time="0.005" classname="EnvioInvalidoComGiriaEmBranco"/>
+  </testsuite>
+  <testsuite name="Envio inválido com significado numérico" id="510986eb-9835-4080-a538-b81801005030" timestamp="2026-12-08T19:10:26.892Z" tests="2" failures="0" errors="0" time="0.007">
+    <testcase name="HTTP 400" time="0.007" classname="EnvioInvalidoComSignificadoNumerico"/>
+    <testcase name="Detalhe aponta o campo significado" time="0.007" classname="EnvioInvalidoComSignificadoNumerico"/>
+  </testsuite>
+  <testsuite name="Reenvio com variação de caixa e espaços" id="52afaeab-e067-4888-a1cf-da1e07ab5905" timestamp="2026-12-08T19:10:26.892Z" tests="2" failures="0" errors="0" time="0.010">
+    <testcase name="HTTP 201" time="0.010" classname="ReenvioComVariacaoDeCaixaEEspacos"/>
+    <testcase name="Incrementa a contagem do par existente" time="0.010" classname="ReenvioComVariacaoDeCaixaEEspacos"/>
+  </testsuite>
+  <testsuite name="Consulta após reenvio" id="40c30976-0470-400f-a513-1b519c57bbab" timestamp="2026-12-08T19:10:26.892Z" tests="2" failures="0" errors="0" time="0.005">
+    <testcase name="HTTP 200" time="0.005" classname="ConsultaAposReenvio"/>
+    <testcase name="Conserva o vínculo e a data do primeiro envio" time="0.005" classname="ConsultaAposReenvio"/>
+  </testsuite>
+  <testsuite name="Moderação sem sessão" id="088e4b3d-ea57-401a-ba18-f0e44536f56c" timestamp="2026-12-08T19:10:26.892Z" tests="1" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 403" time="0.006" classname="ModeracaoSemSessao"/>
+  </testsuite>
+  <testsuite name="Abrir sessão ADM" id="43a00627-46a6-440f-a1be-04f018dd901a" timestamp="2026-12-08T19:10:26.892Z" tests="1" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 204" time="0.006" classname="AbrirSessaoAdm"/>
+  </testsuite>
+  <testsuite name="Banir vínculo como ADM" id="ab5e6a45-9ed3-436b-8d1d-26af1035936d" timestamp="2026-12-08T19:10:26.892Z" tests="1" failures="0" errors="0" time="0.009">
+    <testcase name="HTTP 204" time="0.009" classname="BanirVinculoComoAdm"/>
+  </testsuite>
+  <testsuite name="ADM consulta o vínculo banido" id="705adbb2-c323-4f4c-9b17-ed03d8c2553b" timestamp="2026-12-08T19:10:26.892Z" tests="2" failures="0" errors="0" time="0.006">
+    <testcase name="HTTP 200" time="0.006" classname="AdmConsultaOVinculoBanido"/>
+    <testcase name="Sessão ADM preserva acesso ao vínculo banido" time="0.006" classname="AdmConsultaOVinculoBanido"/>
+  </testsuite>
+  <testsuite name="Encerrar sessão ADM" id="e61c05ca-092d-494c-803f-d24a839b2f13" timestamp="2026-12-08T19:10:26.892Z" tests="1" failures="0" errors="0" time="0.003">
+    <testcase name="HTTP 204" time="0.003" classname="EncerrarSessaoAdm"/>
+  </testsuite>
+  <testsuite name="Pesquisa pública omite o significado banido" id="bfed5e93-c251-4e06-adc2-deb96ac98c6a" timestamp="2026-12-08T19:10:26.892Z" tests="2" failures="0" errors="0" time="0.004">
+    <testcase name="HTTP 200" time="0.004" classname="PesquisaPublicaOmiteOSignificadoBanido"/>
+    <testcase name="O texto banido não faz a gíria aparecer na busca pública" time="0.004" classname="PesquisaPublicaOmiteOSignificadoBanido"/>
+  </testsuite>
+  <testsuite name="Reenvio público de vínculo banido" id="11db6ad9-a3a2-4661-84ac-c81f50900259" timestamp="2026-12-08T19:10:26.892Z" tests="1" failures="0" errors="0" time="0.007">
+    <testcase name="HTTP 409" time="0.007" classname="ReenvioPublicoDeVinculoBanido"/>
+  </testsuite>
+</testsuites>

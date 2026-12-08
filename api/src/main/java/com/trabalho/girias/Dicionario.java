@@ -1,8 +1,8 @@
 package com.trabalho.girias;
 
+import java.text.Normalizer;
 import java.time.Instant;
 import java.time.OffsetDateTime;
-import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,11 +20,28 @@ public class Dicionario {
 
     private static final Pattern ESPACOS = Pattern.compile("(?U)\\s+");
     private static final Pattern LETRA_OU_NUMERO = Pattern.compile("[\\p{L}\\p{N}]");
+    private static final Pattern ACENTOS = Pattern.compile("\\p{M}+");
 
     private final JdbcTemplate banco;
 
     public Dicionario(JdbcTemplate banco) {
         this.banco = banco;
+    }
+
+    public List<Giria> pesquisar(boolean admin, String consulta) {
+        String trecho = limpar(consulta);
+        if (trecho.isEmpty()) {
+            return listar(admin);
+        }
+        String termo = normalizarBusca(trecho);
+        if (termo.isEmpty()) {
+            return List.of();
+        }
+        return listar(admin).stream()
+                .filter(giria -> normalizarBusca(giria.name()).contains(termo)
+                        || giria.definitions().stream()
+                                .anyMatch(significado -> normalizarBusca(significado.text()).contains(termo)))
+                .toList();
     }
 
     public List<Giria> listar(boolean admin) {
@@ -125,6 +142,11 @@ public class Dicionario {
 
     private static String normalizar(String valor) {
         return Normalizer.normalize(valor.toLowerCase(Locale.ROOT), Normalizer.Form.NFC);
+    }
+
+    private static String normalizarBusca(String valor) {
+        return ACENTOS.matcher(Normalizer.normalize(normalizar(limpar(valor)), Normalizer.Form.NFD))
+                .replaceAll("");
     }
 
     public record Giria(long id, String name, boolean banned, List<Significado> definitions) {}

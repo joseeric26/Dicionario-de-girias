@@ -1,7 +1,6 @@
 PostgreSQL 18.6 | banco temporario | 2026-12-08
-Carga: 01_ddl.sql, 01b_ddl_significados.sql e 02_dml.sql.
+$ psql -X -U falatorio_admin_login -d dicionario_girias -A -F " | " -P pager=off -f database/testar_transacoes.sql
 
-$ psql -X -A -F " | " -P pager=off -f database/testar_transacoes.sql
 === Incremento com COMMIT ===
 Total inicial: 4
 BEGIN
@@ -22,4 +21,5 @@ SQLSTATE da tentativa de gravar zero: 23514
 nome | texto | total_final
 De boa | Tranquilo, sem preocupacao | 5
 (1 row)
+
 Codigo de saida do psql: 0
