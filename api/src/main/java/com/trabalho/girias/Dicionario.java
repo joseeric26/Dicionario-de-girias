@@ -1,8 +1,8 @@
 package com.trabalho.girias;
 
-import java.text.Normalizer;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,23 +20,6 @@ public class Dicionario {
 
     private static final Pattern ESPACOS = Pattern.compile("(?U)\\s+");
     private static final Pattern LETRA_OU_NUMERO = Pattern.compile("[\\p{L}\\p{N}]");
-    private static final Pattern ACENTOS = Pattern.compile("\\p{M}+");
-    // A expressão sobre nome_normalizado corresponde ao índice de 03_indices.sql.
-    private static final String DOBRAR_ACENTOS = "translate(%s, 'áàâãäåéèêëíìîïóòôõöúùûüçñ', 'aaaaaaeeeeiiiiooooouuuucn')";
-    private static final String FILTRAR_GIRIAS = """
-                AND g.id_giria IN (
-                    SELECT nome.id_giria
-                    FROM giria nome
-                    WHERE %s LIKE ? ESCAPE '!'
-                    UNION
-                    SELECT vinculo.id_giria
-                    FROM giria_significado vinculo
-                    JOIN significado texto ON texto.id_significado = vinculo.id_significado
-                    WHERE (? OR NOT vinculo.banido)
-                      AND %s LIKE ? ESCAPE '!'
-                )
-                """.formatted(DOBRAR_ACENTOS.formatted("nome.nome_normalizado"),
-            DOBRAR_ACENTOS.formatted("texto.texto_normalizado"));
 
     private final JdbcTemplate banco;
 
@@ -44,45 +27,16 @@ public class Dicionario {
         this.banco = banco;
     }
 
-    public List<Giria> listar(boolean admin, String consulta, String ordem) {
-        String ordenacao = switch (ordem) {
-            case "nome" -> "g.nome, g.id_giria, gs.data_primeiro_envio DESC";
-            case "recentes" -> """
-                    MAX(gs.data_primeiro_envio) OVER (PARTITION BY g.id_giria) DESC NULLS LAST,
-                    g.nome, g.id_giria, gs.data_primeiro_envio DESC
-                    """;
-            case "antigas" -> """
-                    MIN(gs.data_primeiro_envio) OVER (PARTITION BY g.id_giria) ASC NULLS LAST,
-                    g.nome, g.id_giria, gs.data_primeiro_envio ASC
-                    """;
-            default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ordem de consulta inválida.");
-        };
-        String sql = """
+    public List<Giria> listar(boolean admin) {
+        return banco.query("""
                 SELECT g.id_giria, g.nome, g.banida, s.id_significado, s.texto,
                        gs.data_primeiro_envio, gs.total_envios, gs.banido
                 FROM giria g
                 LEFT JOIN giria_significado gs ON gs.id_giria = g.id_giria AND (? OR NOT gs.banido)
                 LEFT JOIN significado s ON s.id_significado = gs.id_significado
-                WHERE (? OR NOT g.banida)
-                """;
-        List<Object> parametros = new ArrayList<>(List.of(admin, admin));
-        String trecho = limpar(consulta);
-        if (trecho.indexOf(0) >= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trecho de busca inválido.");
-        }
-        if (!trecho.isEmpty()) {
-            String semAcentos = ACENTOS.matcher(Normalizer.normalize(normalizar(trecho), Normalizer.Form.NFD)).replaceAll("");
-            if (semAcentos.isEmpty()) {
-                return List.of();
-            }
-            String padrao = "%" + semAcentos.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
-            sql += FILTRAR_GIRIAS;
-            parametros.add(padrao);
-            parametros.add(admin);
-            parametros.add(padrao);
-        }
-        sql += "ORDER BY " + ordenacao + ", s.id_significado";
-        return banco.query(sql, linhas -> {
+                WHERE ? OR NOT g.banida
+                ORDER BY g.nome, g.id_giria, gs.data_primeiro_envio DESC, s.id_significado
+                """, linhas -> {
             var girias = new LinkedHashMap<Long, Giria>();
             while (linhas.next()) {
                 long id = linhas.getLong("id_giria");
@@ -99,7 +53,7 @@ public class Dicionario {
                 }
             }
             return List.copyOf(girias.values());
-        }, parametros.toArray());
+        }, admin, admin);
     }
 
     @Transactional
